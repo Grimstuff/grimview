@@ -195,6 +195,14 @@ pub fn run() {
                         }
                     });
                 }
+                grimdeck_core::agent::start_agent_server(
+                    app.handle().clone(),
+                    grimdeck_core::agent::AgentConfig::new(
+                        "grimview",
+                        "Grimview",
+                        env!("CARGO_PKG_VERSION"),
+                    ),
+                );
             }
             Ok(())
         })
@@ -212,10 +220,17 @@ pub fn run() {
             shell::open_with_dialog,
             shell::set_wallpaper,
             shell::start_file_drag,
-            grimdeck_core::install::is_installed_copy
+            grimdeck_core::install::is_installed_copy,
+            grimdeck_core::agent::agent_reply,
+            grimdeck_core::agent::agent_heartbeat
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                grimdeck_core::agent::clear_agent_file();
+            }
+        });
 }
 
 /// Decode through the same path the `gv` protocol uses for non-native formats.

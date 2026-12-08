@@ -27,6 +27,7 @@ import {
   type LoadedImage,
 } from "./lib/images";
 import { initSystemAccent, initSystemTheme } from "@grimdeck/kit/theme";
+import { startAgentBridge, type GrimviewAgentHandlers } from "./agent/bridge";
 import { fitWindowToImage, initUserSizeTracking, revealWindow } from "./lib/windowFit";
 
 const CHECKER_KEY = "grimview.checker";
@@ -348,11 +349,44 @@ export default function App() {
     };
   }, []);
 
+  const agentHandlersRef = useRef<GrimviewAgentHandlers>({
+    status: () => ({}),
+    open: async () => {},
+    navigate: () => {},
+    zoom: () => {},
+    rotateView: () => {},
+    edit: async () => {},
+  });
+  agentHandlersRef.current = {
+    status: () => ({
+      path: image?.path ?? error?.path ?? null,
+      width: image?.width ?? null,
+      height: image?.height ?? null,
+      size: image?.size ?? null,
+      rotation,
+      zoom: zoom.zoom,
+      fit: zoom.fit,
+      fullscreen,
+      folderIndex: index,
+      folderCount: folder.length,
+    }),
+    open: (path, fitWindow) => openPath(path, fitWindow),
+    navigate: (to) => go(to),
+    zoom: ({ level, mode }) => {
+      if (mode === "fit") viewer.current?.fit();
+      else if (mode === "actual") viewer.current?.actualSize();
+      else if (level !== undefined) viewer.current?.setZoom(level);
+    },
+    rotateView: (dir) => rotate(dir),
+    edit: (op, asCopy) => saveEdit(op, asCopy),
+  };
+
   // Boot: theme, accent, launch file. The window stays hidden until the first frame is sized.
   useEffect(() => {
     const untheme = initSystemTheme();
     const unaccent = initSystemAccent();
     const unsize = initUserSizeTracking();
+    startAgentBridge(agentHandlersRef);
     void (async () => {
       try {
         formats.current = await invoke<string[]>("get_formats");
