@@ -1,10 +1,8 @@
 // Grimview Tauri backend — image protocol, folder listing, launch paths
-mod accent;
 mod decode;
 pub mod edit;
 mod formats;
 mod looping;
-mod placement;
 pub mod shell;
 #[cfg(windows)]
 mod wic;
@@ -98,15 +96,7 @@ fn text_response(status: StatusCode, msg: String) -> Response<Vec<u8>> {
 /// shell calls, which reject it).
 fn normalize_path_display(path: &Path) -> String {
     let resolved = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-    let s = resolved.to_string_lossy();
-    let s = if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
-        format!(r"\\{rest}")
-    } else if let Some(rest) = s.strip_prefix(r"\\?\") {
-        rest.to_string()
-    } else {
-        s.into_owned()
-    };
-    s.replace('/', "\\")
+    grimdeck_core::paths::normalize_path_display(&resolved).replace('/', "\\")
 }
 
 /// First file passed on the command line (Open with, drop on exe, `grimview.exe photo.jpg`).
@@ -178,17 +168,6 @@ async fn edit_image(path: String, op: edit::EditOp, as_copy: bool) -> Result<Str
         .map_err(|e| e.to_string())?
 }
 
-/// True when this exe was put in place by the NSIS installer, which leaves
-/// `uninstall.exe` beside it. The portable exe can't self-update: the updater
-/// runs the installer, which would install a second copy elsewhere.
-#[tauri::command]
-fn is_installed_copy() -> bool {
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("uninstall.exe").is_file()))
-        .unwrap_or(false)
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -224,16 +203,16 @@ pub fn run() {
             get_formats,
             list_folder_images,
             get_file_info,
-            accent::get_system_accent,
-            placement::client_rect,
-            placement::place_window,
+            grimdeck_core::theme::get_system_accent,
+            grimdeck_core::window::client_rect,
+            grimdeck_core::window::place_window,
             edit_image,
             shell::open_with_handlers,
             shell::open_with,
             shell::open_with_dialog,
             shell::set_wallpaper,
             shell::start_file_drag,
-            is_installed_copy
+            grimdeck_core::install::is_installed_copy
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

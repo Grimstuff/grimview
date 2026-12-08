@@ -1,11 +1,11 @@
 import ReactDOM from "react-dom/client";
+import "@grimdeck/kit/tokens.css";
+import { ErrorBoundary } from "@grimdeck/kit/ErrorBoundary";
 import App from "./App";
-import { ErrorBoundary } from "./components/ErrorBoundary";
-import "./styles/tokens.css";
 import "./styles/app.css";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <ErrorBoundary>
+  <ErrorBoundary appName="Grimview">
     <App />
   </ErrorBoundary>,
 );

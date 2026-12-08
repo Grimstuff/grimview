@@ -26,7 +26,7 @@ import {
   samePath,
   type LoadedImage,
 } from "./lib/images";
-import { initSystemAccent, initSystemTheme } from "./lib/theme";
+import { initSystemAccent, initSystemTheme } from "@grimdeck/kit/theme";
 import { fitWindowToImage, initUserSizeTracking, revealWindow } from "./lib/windowFit";
 
 const CHECKER_KEY = "grimview.checker";

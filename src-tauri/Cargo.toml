@@ -13,6 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+grimdeck-core = { path = "../../../grimdeck/crates/grimdeck-core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
@@ -29,7 +30,6 @@ image = { version = "0.25", default-features = false, features = [
 jxl-oxide = { version = "0.12", features = ["image"] }
 
 [target.'cfg(windows)'.dependencies]
-winreg = "0.55"
 # WIC: HEIC/HEIF, camera RAW and JPEG XR through the codecs Windows already has.
 windows = { version = "0.61", features = [
     "Win32_Foundation",
